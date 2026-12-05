@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Cached public `/llms.txt` and Markdown cards for 5 minutes per context; saving settings clears the cache.
+- Excluded the manual installer `setup.php` from the transport package.
+
 ## 1.0.0-pl — 2026-11-04
 
 - Fixed publication date checks for MODX datetime values and verified grouped resources, hidden ancestors, and context boundaries.
