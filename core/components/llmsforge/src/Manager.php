@@ -78,6 +78,6 @@ final class Manager
             }
             if (!$this->modx->commit()) { throw new \RuntimeException('Не удалось завершить сохранение.'); }
         } catch (\Throwable $error) { $this->modx->rollBack(); throw $error; }
-        $this->modx->cacheManager->refresh(['context_settings' => ['contexts' => [$key]]]);
+        $this->modx->cacheManager->refresh(['context_settings' => ['contexts' => [$key]], 'llmsforge' => []]);
     }
 }

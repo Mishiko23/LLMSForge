@@ -39,6 +39,6 @@ MODX Revolution 3, PHP 8.1+, расширения DOM, JSON и mbstring, раб�
 
 На установленном MODX 3 выполните `php _build/build.transport.php /path/to/modx/config.core.php`. Архив появится в `core/packages`. Скрипт `_build/smoke.install.php` устанавливает пакет для интеграционной проверки; `_build/smoke.runtime.php` создаёт временные тестовые записи внутри транзакции и откатывает их.
 
-Локальные проверки: `php tests/renderer.php`, `php tests/manager.php`, `php tests/documents.php`, `php tests/html.php`, `php tests/visits.php`. Браузерный тест `node tests/interface.cjs` использует Playwright и Chrome/Chromium и имитирует API MODX. Он проверяет в том числе каталог из 5000 страниц.
+Локальные проверки: `php tests/renderer.php`, `php tests/manager.php`, `php tests/documents.php`, `php tests/html.php`, `php tests/visits.php`, `php tests/router.php`. Браузерный тест `node tests/interface.cjs` использует Playwright и Chrome/Chromium и имитирует API MODX. Он проверяет в том числе каталог из 5000 страниц.
 
 Подробная проверка релиза — в [`docs/release-checklist.md`](docs/release-checklist.md). История изменений — в [`CHANGELOG.md`](CHANGELOG.md). English documentation: [`docs/README.en.md`](docs/README.en.md).

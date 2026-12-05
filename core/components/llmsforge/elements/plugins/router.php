@@ -9,15 +9,23 @@ if ($relative !== 'llms.txt' && !preg_match('~^llms-txt/([a-z0-9][a-z0-9-]{0,79}
 require_once MODX_CORE_PATH . 'components/llmsforge/src/Generator.php';
 try {
     $context = (string) $modx->context->get('key');
-    if ($relative === 'llms.txt') {
-        $text = (new \LLMSForge\Generator($modx))->generate();
-    } else {
-        $items = \LLMSForge\Documents::validate((string) $modx->getOption('llmsforge.documents', null, '[]'));
-        $text = null;
-        foreach ($items as $item) {
-            if ($item['slug'] === $match[1]) { $text = (new \LLMSForge\Documents($modx))->markdown($item, $context); break; }
+    // Building checks every selected resource and its parents, so bots must not trigger it on each hit.
+    $cacheOptions = [\xPDO\xPDO::OPT_CACHE_KEY => 'llmsforge'];
+    $cacheKey = $context . '/' . $relative;
+    $text = $modx->cacheManager->get($cacheKey, $cacheOptions);
+    if (!is_string($text)) {
+        if ($relative === 'llms.txt') {
+            $text = (new \LLMSForge\Generator($modx))->generate();
+        } else {
+            $items = \LLMSForge\Documents::validate((string) $modx->getOption('llmsforge.documents', null, '[]'));
+            $text = null;
+            foreach ($items as $item) {
+                if ($item['slug'] === $match[1]) { $text = (new \LLMSForge\Documents($modx))->markdown($item, $context); break; }
+            }
+            if ($text === null) { return; }
         }
-        if ($text === null) { return; }
+        // shortcut: resource edits appear after the 5-minute TTL; hook OnDocFormSave if instant updates are needed.
+        $modx->cacheManager->set($cacheKey, $text, 300, $cacheOptions);
     }
     http_response_code(200);
     header('Content-Type: text/plain; charset=utf-8');

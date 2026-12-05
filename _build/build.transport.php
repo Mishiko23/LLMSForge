@@ -35,7 +35,13 @@ $snippet->fromArray([
 ], '', true);
 $vehicle = $builder->createVehicle($snippet, [xPDOTransport::UNIQUE_KEY => 'name', xPDOTransport::PRESERVE_KEYS => false, xPDOTransport::UPDATE_OBJECT => true]);
 $vehicle->resolve('file', ['source' => $source, 'target' => "return MODX_CORE_PATH . 'components/';"]);
-$vehicle->resolve('file', ['source' => dirname(__DIR__) . '/assets/components/llmsforge', 'target' => "return MODX_ASSETS_PATH . 'components/';"]);
+// setup.php is the manual installer; the package must not leave a web-reachable copy of it.
+$assets = sys_get_temp_dir() . '/' . uniqid('llmsforge-', true) . '/llmsforge';
+if (!mkdir($assets, 0700, true)) { throw new RuntimeException('Cannot create temporary assets directory'); }
+foreach (glob(dirname(__DIR__) . '/assets/components/llmsforge/*') as $file) {
+    if (basename($file) !== 'setup.php' && !copy($file, $assets . '/' . basename($file))) { throw new RuntimeException('Cannot copy ' . $file); }
+}
+$vehicle->resolve('file', ['source' => $assets, 'target' => "return MODX_ASSETS_PATH . 'components/';"]);
 $builder->putVehicle($vehicle);
 $menu = $modx->newObject(\MODX\Revolution\modMenu::class);
 $menu->fromArray(['text' => 'LLMS Forge', 'parent' => 'components', 'action' => 'index', 'namespace' => 'llmsforge', 'description' => 'Генератор llms.txt', 'permissions' => 'settings'], '', true);
