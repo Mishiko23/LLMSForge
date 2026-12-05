@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1-pl — 2026-12-05
 
 - Cached public `/llms.txt` and Markdown cards for 5 minutes per context; saving settings clears the cache.
 - Excluded the manual installer `setup.php` from the transport package.

@@ -16,7 +16,7 @@ $modx = new modX();
 $modx->initialize('mgr');
 if ((int) ($modx->getVersionData()['version'] ?? 0) !== 3) { throw new RuntimeException('MODX 3 required'); }
 $builder = new modPackageBuilder($modx);
-$builder->createPackage('llmsforge', '1.0.0', 'pl');
+$builder->createPackage('llmsforge', '1.0.1', 'pl');
 $builder->registerNamespace('llmsforge', false, true, '{core_path}components/llmsforge/');
 $checkEvent = $modx->newObject(\MODX\Revolution\modEvent::class);
 $checkEvent->set('name', 'OnLLMSForgeResourceCheck');
@@ -72,4 +72,4 @@ $builder->setPackageAttributes([
     'changelog' => file_get_contents(dirname(__DIR__) . '/CHANGELOG.md'),
 ]);
 if (!$builder->pack()) { throw new RuntimeException('Package build failed'); }
-echo "Built llmsforge-1.0.0-pl in MODX core/packages\n";
+echo "Built llmsforge-1.0.1-pl in MODX core/packages\n";
