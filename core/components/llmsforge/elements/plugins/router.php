@@ -1,6 +1,8 @@
 <?php
+// Every attached event except OnPageNotFound means that published content may have changed.
+if ($modx->event->name !== 'OnPageNotFound') { $modx->cacheManager->refresh(['llmsforge' => []]); return; }
 // Runs after the site's context routing, only for URLs without an existing resource.
-if ($modx->event->name !== 'OnPageNotFound' || $modx->context->get('key') === 'mgr' || !$modx->getOption('llmsforge.enabled', null, false)) { return; }
+if ($modx->context->get('key') === 'mgr' || !$modx->getOption('llmsforge.enabled', null, false)) { return; }
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $base = (string) $modx->getOption('base_url', null, '/');
 if (!str_starts_with($path, $base)) { return; }
@@ -24,7 +26,7 @@ try {
             }
             if ($text === null) { return; }
         }
-        // shortcut: resource edits appear after the 5-minute TTL; hook OnDocFormSave if instant updates are needed.
+        // The TTL covers imports that write to the database without firing MODX events.
         $modx->cacheManager->set($cacheKey, $text, 300, $cacheOptions);
     }
     http_response_code(200);

@@ -52,9 +52,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $save($menu, ['text' => 'LLMS Forge', 'parent' => 'components', 'action' => 'index', 'namespace' => 'llmsforge', 'description' => 'Генератор llms.txt', 'permissions' => 'settings']);
             $plugin = $modx->getObject(\MODX\Revolution\modPlugin::class, ['name' => 'LLMSForgeRouter']) ?? $modx->newObject(\MODX\Revolution\modPlugin::class);
             $save($plugin, ['name' => 'LLMSForgeRouter', 'plugincode' => preg_replace('/^<\?php\s*/', '', file_get_contents($component . 'elements/plugins/router.php')), 'disabled' => 0]);
-            $eventKey = ['pluginid' => $plugin->get('id'), 'event' => 'OnPageNotFound'];
-            $event = $modx->getObject(\MODX\Revolution\modPluginEvent::class, $eventKey) ?? $modx->newObject(\MODX\Revolution\modPluginEvent::class);
-            $save($event, $eventKey + ['priority' => 0]);
+            require_once $component . 'src/Manager.php';
+            foreach (\LLMSForge\Manager::ROUTER_EVENTS as $eventName) {
+                $eventKey = ['pluginid' => $plugin->get('id'), 'event' => $eventName];
+                $event = $modx->getObject(\MODX\Revolution\modPluginEvent::class, $eventKey) ?? $modx->newObject(\MODX\Revolution\modPluginEvent::class);
+                $save($event, $eventKey + ['priority' => 0]);
+            }
             $checkEvent = $modx->getObject(\MODX\Revolution\modEvent::class, ['name' => 'OnLLMSForgeResourceCheck']) ?? $modx->newObject(\MODX\Revolution\modEvent::class);
             $save($checkEvent, ['name' => 'OnLLMSForgeResourceCheck', 'service' => 1, 'groupname' => 'LLMS Forge']);
             $trackingSource = file_get_contents($component . 'elements/plugins/visits.php');
@@ -63,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $save($tracking, ['name' => 'LLMSForgeVisits', 'plugincode' => preg_replace('/^<\?php\s*/', '', $trackingSource), 'disabled' => 0]);
             $trackingKey = ['pluginid' => $tracking->get('id'), 'event' => 'OnHandleRequest'];
             $save($modx->getObject(\MODX\Revolution\modPluginEvent::class, $trackingKey) ?? $modx->newObject(\MODX\Revolution\modPluginEvent::class), $trackingKey + ['priority' => -1000]);
-            require_once $component . 'src/Manager.php';
             foreach (\LLMSForge\Manager::DEFAULTS as $name => $value) {
                 $key = 'llmsforge.' . $name;
                 if ($modx->getObject(modSystemSetting::class, ['key' => $key])) { continue; }
