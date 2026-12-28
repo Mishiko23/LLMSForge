@@ -11,4 +11,11 @@ foreach ([['title' => ''], ['include_ids' => '1,-2'], ['exclude_ids' => '1 OR 1=
     catch (InvalidArgumentException $expected) { continue; }
     throw new RuntimeException('Invalid settings accepted: ' . json_encode(array_keys($invalid)));
 }
+foreach (['ru', 'en'] as $language) {
+    $_lang = [];
+    require dirname(__DIR__) . "/core/components/llmsforge/lexicon/$language/default.inc.php";
+    foreach (array_keys(Manager::DEFAULTS) as $key) {
+        if (empty($_lang["setting_llmsforge.$key"]) || empty($_lang["setting_llmsforge.{$key}_desc"])) { throw new RuntimeException("Setting $key is not translated: $language"); }
+    }
+}
 echo "Manager validation checks passed\n";

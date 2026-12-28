@@ -8,6 +8,7 @@ require_once __DIR__ . '/Documents.php';
 final class Manager
 {
     public const DEFAULTS = ['title' => '', 'description' => '', 'include_ids' => '', 'exclude_ids' => '', 'sections' => '{}', 'main_mode' => 'auto', 'main_markdown' => '', 'documents' => '[]', 'enabled' => '0', 'tv_names' => '', 'ms3_fields' => 'price,article'];
+    public const ROUTER_EVENTS = ['OnPageNotFound', 'OnDocFormSave', 'OnDocPublished', 'OnDocUnPublished', 'OnResourceDelete', 'OnResourceUndelete', 'OnResourceSort', 'OnResourceAutoPublish', 'OnResourceAddToResourceGroup', 'OnResourceRemoveFromResourceGroup', 'OnSiteRefresh'];
     public function __construct(private modX $modx) {}
 
     public static function validate(array $input): array

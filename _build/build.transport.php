@@ -16,7 +16,7 @@ $modx = new modX();
 $modx->initialize('mgr');
 if ((int) ($modx->getVersionData()['version'] ?? 0) !== 3) { throw new RuntimeException('MODX 3 required'); }
 $builder = new modPackageBuilder($modx);
-$builder->createPackage('llmsforge', '1.0.1', 'pl');
+$builder->createPackage('llmsforge', '1.0.2', 'pl');
 $builder->registerNamespace('llmsforge', false, true, '{core_path}components/llmsforge/');
 $checkEvent = $modx->newObject(\MODX\Revolution\modEvent::class);
 $checkEvent->set('name', 'OnLLMSForgeResourceCheck');
@@ -42,18 +42,22 @@ foreach (glob(dirname(__DIR__) . '/assets/components/llmsforge/*') as $file) {
     if (basename($file) !== 'setup.php' && !copy($file, $assets . '/' . basename($file))) { throw new RuntimeException('Cannot copy ' . $file); }
 }
 $vehicle->resolve('file', ['source' => $assets, 'target' => "return MODX_ASSETS_PATH . 'components/';"]);
+$vehicle->resolve('php', ['source' => __DIR__ . '/resolver.cleanup.php']);
 $builder->putVehicle($vehicle);
 $menu = $modx->newObject(\MODX\Revolution\modMenu::class);
 $menu->fromArray(['text' => 'LLMS Forge', 'parent' => 'components', 'action' => 'index', 'namespace' => 'llmsforge', 'description' => 'Генератор llms.txt', 'permissions' => 'settings'], '', true);
 $builder->putVehicle($builder->createVehicle($menu, [xPDOTransport::UNIQUE_KEY => 'text', xPDOTransport::PRESERVE_KEYS => true, xPDOTransport::UPDATE_OBJECT => true]));
 $plugin = $modx->newObject(\MODX\Revolution\modPlugin::class);
 $plugin->fromArray(['name' => 'LLMSForgeRouter', 'plugincode' => preg_replace('/^<\?php\s*/', '', file_get_contents($source . '/elements/plugins/router.php')), 'disabled' => 0], '', true);
-$event = $modx->newObject(\MODX\Revolution\modPluginEvent::class);
-$event->fromArray(['event' => 'OnPageNotFound', 'priority' => 0], '', true);
-$pluginEvents = [$event];
+require_once $source . '/src/Manager.php';
+$pluginEvents = [];
+foreach (\LLMSForge\Manager::ROUTER_EVENTS as $eventName) {
+    $event = $modx->newObject(\MODX\Revolution\modPluginEvent::class);
+    $event->fromArray(['event' => $eventName, 'priority' => 0], '', true);
+    $pluginEvents[] = $event;
+}
 $plugin->addMany($pluginEvents, 'PluginEvents');
 $builder->putVehicle($builder->createVehicle($plugin, [xPDOTransport::UNIQUE_KEY => 'name', xPDOTransport::PRESERVE_KEYS => false, xPDOTransport::UPDATE_OBJECT => true, xPDOTransport::RELATED_OBJECTS => true, xPDOTransport::RELATED_OBJECT_ATTRIBUTES => ['PluginEvents' => [xPDOTransport::UNIQUE_KEY => ['pluginid', 'event'], xPDOTransport::PRESERVE_KEYS => true, xPDOTransport::UPDATE_OBJECT => true]]]));
-require_once $source . '/src/Manager.php';
 $tracking = $modx->newObject(\MODX\Revolution\modPlugin::class);
 $tracking->fromArray(['name' => 'LLMSForgeVisits', 'plugincode' => preg_replace('/^<\?php\s*/', '', file_get_contents($source . '/elements/plugins/visits.php')), 'disabled' => 0], '', true);
 $trackingEvent = $modx->newObject(\MODX\Revolution\modPluginEvent::class);
@@ -72,4 +76,4 @@ $builder->setPackageAttributes([
     'changelog' => file_get_contents(dirname(__DIR__) . '/CHANGELOG.md'),
 ]);
 if (!$builder->pack()) { throw new RuntimeException('Package build failed'); }
-echo "Built llmsforge-1.0.1-pl in MODX core/packages\n";
+echo "Built llmsforge-1.0.2-pl in MODX core/packages\n";

@@ -11,6 +11,7 @@ namespace {
         if ($run('hit') !== 'CACHED') { throw new RuntimeException('Cached text was not served'); }
         $miss = $run('miss');
         if (!str_starts_with($miss, '# Card') || !str_ends_with($miss, "STORED:300\n")) { throw new RuntimeException('Card was not built and cached: ' . $miss); }
+        if ($run('save') !== 'FLUSHED') { throw new RuntimeException('Resource change did not flush the cache'); }
         echo "Router cache checks passed\n";
         exit;
     }
@@ -20,11 +21,12 @@ namespace {
         public object $event; public object $context; public object $cacheManager;
         public function __construct(array $cache)
         {
-            $this->event = (object) ['name' => 'OnPageNotFound'];
+            $this->event = (object) ['name' => $GLOBALS['argv'][1] === 'save' ? 'OnDocFormSave' : 'OnPageNotFound'];
             $this->context = new class { public function get(string $key): string { return 'web'; } };
             $this->cacheManager = new class($cache) {
                 public function __construct(public array $store) {}
                 public function get(string $key, array $options): mixed { return $options['cache_key'] === 'llmsforge' ? ($this->store[$key] ?? null) : null; }
+                public function refresh(array $providers): void { echo $providers === ['llmsforge' => []] ? 'FLUSHED' : 'WRONG'; }
                 public function set(string $key, string $value, int $ttl, array $options): void { register_shutdown_function(static function () use ($ttl) { echo "STORED:$ttl\n"; }); }
             };
         }

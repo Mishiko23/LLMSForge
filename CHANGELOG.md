@@ -1,34 +1,40 @@
-# Changelog
+# История версий
 
-## 1.0.1-pl — 2026-12-05
+## 1.0.2-pl (28.12.2026)
 
-- Cached public `/llms.txt` and Markdown cards for 5 minutes per context; saving settings clears the cache.
-- Excluded the manual installer `setup.php` from the transport package.
+- Кеш /llms.txt и карточек теперь сбрасывается при сохранении, публикации, удалении и перемещении ресурсов, а также при очистке кеша MODX.
+- Для всех системных настроек добавлены названия и описания на русском и английском языках.
+- При обновлении с сайта удаляются лишние файлы, оставшиеся от версии 1.0.0: setup.php и Documents.php.b64.
 
-## 1.0.0-pl — 2026-11-04
+## 1.0.1-pl (05.12.2026)
 
-- Fixed publication date checks for MODX datetime values and verified grouped resources, hidden ancestors, and context boundaries.
-- Added a searchable resource picker, paginated the manager list, and allowed up to 5000 selected resources.
-- Added bulk creation of automatic Markdown cards and optional TV and miniShop3 fields, including product price.
-- Added installation diagnostics, AI-bot request statistics, HTML-to-Markdown conversion, and the `OnLLMSForgeResourceCheck` event.
-- Verified package installation and update on MODX 3 / PHP 8.3, public GET/HEAD routes on nginx, and the price of a miniShop3 product.
+- Готовый /llms.txt и карточки хранятся в кеше 5 минут. При сохранении настроек кеш сбрасывается.
+- Из пакета убран установщик setup.php.
 
-## 0.6.6-alpha — 2026-10-31
+## 1.0.0-pl (04.11.2026)
 
-- Added search by title or ID in individual card resource selection.
+- Исправлена проверка дат публикации ресурсов.
+- Добавлен поиск при выборе ресурсов, список разбит на страницы. Можно выбрать до 5000 ресурсов.
+- Добавлено массовое создание карточек. В них можно выводить TV и поля miniShop3, включая цену товара.
+- Добавлены проверка установки, статистика запросов AI-ботов и преобразование HTML в Markdown.
+- Добавлено событие OnLLMSForgeResourceCheck, с помощью которого можно исключать страницы из выгрузки.
 
-## 0.6.5-alpha — 2026-10-31
+## 0.6.6-alpha (31.10.2026)
 
-- Paginated resource selection and collapsed card editors.
+- В карточке страницы ресурс можно найти по названию или ID.
 
-## 0.6.4-alpha — 2026-10-31
+## 0.6.5-alpha (31.10.2026)
 
-- Added bulk creation of Markdown cards.
+- Список ресурсов разбит на страницы, редакторы карточек сворачиваются.
 
-## 0.6.3-alpha — 2026-10-31
+## 0.6.4-alpha (31.10.2026)
 
-- Fixed empty resource lists when a custom event has no handlers.
+- Добавлено массовое создание карточек.
 
-## 0.6.2-alpha — 2026-10-31
+## 0.6.3-alpha (31.10.2026)
 
-- Fixed the custom event primary key in the transport package.
+- Список ресурсов больше не бывает пустым, если у события OnLLMSForgeResourceCheck нет обработчиков.
+
+## 0.6.2-alpha (31.10.2026)
+
+- Исправлена установка события OnLLMSForgeResourceCheck из пакета.
