@@ -11,10 +11,14 @@ if ($relative !== 'llms.txt' && !preg_match('~^llms-txt/([a-z0-9][a-z0-9-]{0,79}
 require_once MODX_CORE_PATH . 'components/llmsforge/src/Generator.php';
 try {
     $context = (string) $modx->context->get('key');
-    // Building checks every selected resource and its parents, so bots must not trigger it on each hit.
+    // Only anonymous requests may share generated documents. MODX may use a
+    // Manager session in a public context, so check the effective user ID.
+    $userId = $modx->user ? $modx->user->get('id') : null;
+    $publicCache = in_array($userId, [0, '0'], true);
     $cacheOptions = [\xPDO\xPDO::OPT_CACHE_KEY => 'llmsforge'];
-    $cacheKey = $context . '/' . $relative;
-    $text = $modx->cacheManager->get($cacheKey, $cacheOptions);
+    // Do not reuse entries generated before the anonymous-only cache policy.
+    $cacheKey = 'public-v2/' . $context . '/' . $relative;
+    $text = $publicCache ? $modx->cacheManager->get($cacheKey, $cacheOptions) : null;
     if (!is_string($text)) {
         if ($relative === 'llms.txt') {
             $text = (new \LLMSForge\Generator($modx))->generate();
@@ -26,8 +30,10 @@ try {
             }
             if ($text === null) { return; }
         }
-        // The TTL covers imports that write to the database without firing MODX events.
-        $modx->cacheManager->set($cacheKey, $text, 300, $cacheOptions);
+        if ($publicCache) {
+            // The TTL covers imports that write to the database without firing MODX events.
+            $modx->cacheManager->set($cacheKey, $text, 300, $cacheOptions);
+        }
     }
     http_response_code(200);
     header('Content-Type: text/plain; charset=utf-8');

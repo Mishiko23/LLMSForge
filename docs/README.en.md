@@ -7,6 +7,7 @@ LLMS Forge is a free GPL-3.0 extra that publishes `/llms.txt` and individual Mar
 - Build the main file from selected MODX resources or edit its Markdown manually. Select up to 5000 resource IDs and organize links into sections.
 - Create up to 200 individual cards at `/llms-txt/slug`. Automatic cards can include resource content, selected TVs, and miniShop3 fields: `price`, `old_price`, `article`, `weight`, `vendor`, and `made_in`.
 - Search resources, create cards in bulk, preview and download documents, inspect installation checks, and view request statistics for known AI bots.
+- Anonymous responses are cached for five minutes. Authenticated requests bypass the shared cache. Saving settings and changing resources invalidates the cache.
 - Configure each MODX context separately. MODX serves the URLs dynamically; the extra does not write a physical file at the site root.
 
 Publishing `llms.txt` does not guarantee AI indexing or citations. Bot names come from User-Agent strings and are not verified by IP.
